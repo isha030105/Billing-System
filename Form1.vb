@@ -1,11 +1,14 @@
-﻿```vb
+﻿
 Imports System.Drawing.Printing
+Imports System.Drawing.Text
 
 Public Class Form1
 
+    Private WithEvents PrintDocument1 As New PrintDocument()
+    Private PrintPreviewDialog1 As New PrintPreviewDialog()
+
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
-        ' Setup DataGridView Columns
         If DataGridView1.Columns.Count = 0 Then
             DataGridView1.Columns.Add("Product", "Product")
             DataGridView1.Columns.Add("Price", "Price")
@@ -21,13 +24,19 @@ Public Class Form1
         Dim price As Double
         Dim qty As Integer
 
-        If txtProduct.Text = "" Then
+        If txtProduct.Text.Trim() = "" Then
             MessageBox.Show("Enter Product Name")
             txtProduct.Focus()
             Exit Sub
         End If
 
-        If Double.TryParse(txtPrice.Text, price) AndAlso Integer.TryParse(txtQty.Text, qty) Then
+        If Double.TryParse(txtPrice.Text, price) AndAlso
+           Integer.TryParse(txtQty.Text, qty) Then
+
+            If price < 0 OrElse qty <= 0 Then
+                MessageBox.Show("Enter a valid Price and Quantity.")
+                Exit Sub
+            End If
 
             Dim total As Double = price * qty
 
@@ -76,6 +85,7 @@ Public Class Form1
 
         Dim titleFont As New Font("Arial", 16, FontStyle.Bold)
         Dim bodyFont As New Font("Arial", 12)
+        Dim totalFont As New Font("Arial", 14, FontStyle.Bold)
 
         Dim y As Integer = 50
         Dim grandTotal As Double = 0
@@ -110,8 +120,10 @@ Public Class Form1
 
             If Not row.IsNewRow Then
 
-                Dim product As String = row.Cells(0).Value.ToString()
-                Dim amount As Double = Convert.ToDouble(row.Cells(3).Value)
+                Dim product As String = Convert.ToString(row.Cells(0).Value)
+                Dim amount As Double
+
+                Double.TryParse(Convert.ToString(row.Cells(3).Value), amount)
 
                 grandTotal += amount
 
@@ -140,7 +152,7 @@ Public Class Form1
         y += 30
 
         e.Graphics.DrawString("Grand Total : Rs. " & grandTotal.ToString("0.00"),
-                              New Font("Arial", 14, FontStyle.Bold),
+                              totalFont,
                               Brushes.Black,
                               50,
                               y)
@@ -153,8 +165,10 @@ Public Class Form1
                               50,
                               y)
 
+        titleFont.Dispose()
+        bodyFont.Dispose()
+        totalFont.Dispose()
+
     End Sub
 
 End Class
-```
-
